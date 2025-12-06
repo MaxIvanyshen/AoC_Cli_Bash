@@ -1,0 +1,65 @@
+#!/bin/bash
+# Save as: aoc (put in ~/bin or /usr/local/bin and chmod +x)
+
+TEMPLATE='#!/usr/bin/env python3
+import sys
+
+def parse_input(filename):
+    with open(filename) as f:
+        return f.read().strip()
+
+def solve(data, part=1):
+    if part == 1:
+        pass
+    else:
+        pass
+
+if __name__ == "__main__":
+    input_type = sys.argv[1] if len(sys.argv) > 1 else "sample"
+    part = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+    
+    filename = f"{input_type}.txt"
+    data = parse_input(filename)
+    result = solve(data, part)
+    
+    print(f"Part {part} ({input_type}): {result}")
+'
+
+case "$1" in
+    day)
+        DAY=$(printf "%02d" $2)
+        mkdir -p ${DAY}
+        cd ${DAY}
+        echo "$TEMPLATE" > solution.py
+        touch sample.txt input.txt
+        chmod +x solution.py
+        echo "Created ${DAY}/"
+        ;;
+    run)
+        # Find the most recent day directory or use current
+        if [ -f solution.py ]; then
+            python3 solution.py "${@:2}"
+        else
+            LATEST=$(ls -d day* 2>/dev/null | sort -r | head -1)
+            if [ -n "$LATEST" ]; then
+                cd "$LATEST"
+                python3 solution.py "${@:2}"
+            else
+                echo "No solution.py found"
+                exit 1
+            fi
+        fi
+        ;;
+    bench)
+        time python3 solution.py input 1
+        echo "   "
+        time python3 solution.py input 2
+        ;;
+    *)
+        echo "Usage:"
+        echo "  aoc day <n>              Create new day"
+        echo "  aoc run [sample|input] [1|2]   Run solution"
+        exit 1
+        ;;
+esac
+
